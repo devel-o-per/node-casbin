@@ -329,7 +329,7 @@ export class CoreEnforcer {
         const priorityIndex = tokens.indexOf(`${key}_priority`);
         if (priorityIndex !== -1) {
           policy.sort((a, b) => {
-            return parseInt(a[priorityIndex], 10) - parseInt(b[priorityIndex], 10);
+            return Number.parseInt(a[priorityIndex], 10) - Number.parseInt(b[priorityIndex], 10);
           });
           value.policyVersion++;
         }
