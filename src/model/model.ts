@@ -598,12 +598,8 @@ export class Model {
     const ptypes = [...(this.model.get('p')?.keys() ?? [])].filter(
       (ptype) => this.effectForPolicyType(ptype) === EffectExpress.SUBJECT_PRIORITY
     );
-    if (ptypes.length === 0) {
-      return;
-    }
-
     const groupPolicies = this.model.get('g')?.get('g')?.policy;
-    if (!groupPolicies) {
+    if (ptypes.length === 0 || !groupPolicies) {
       return;
     }
 
