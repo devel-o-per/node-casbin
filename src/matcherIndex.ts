@@ -161,7 +161,7 @@ export function splitTopLevelConjuncts(expString: string): string[] | undefined 
         if (end === -1) {
           return undefined;
         }
-        i = end;
+        i += end - i;
         break;
       }
       case '(':
