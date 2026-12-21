@@ -41,7 +41,7 @@ export const ip = {
       result = buff || new Buffer(offset + 4);
       ip.split(/\./g).map(function (byte) {
         offset = offset ? offset : 0;
-        result[offset++] = parseInt(byte, 10) & 0xff;
+        result[offset++] = Number.parseInt(byte, 10) & 0xff;
       });
     } else if (this.isV6Format(ip)) {
       const sections = ip.split(':', 8);
