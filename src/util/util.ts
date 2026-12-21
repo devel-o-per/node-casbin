@@ -26,15 +26,16 @@ const escapeAssertionReg = new RegExp(/([()\s|&,=!><+\-*/]|^)((r|p)[0-9]*)\./g);
 function escapeAssertion(s: string): string {
   let res = '';
   let start = 0;
+  let literalEnd = 0;
   for (let i = 0; i < s.length; i++) {
     const quote = s[i];
-    if (quote !== '"' && quote !== "'") {
+    if (i < literalEnd || (quote !== '"' && quote !== "'")) {
       continue;
     }
     const end = stringLiteralEnd(s, i);
     res += escapeAssertionUnquoted(s.slice(start, i)) + s.slice(i, end);
     start = end;
-    i = end - 1;
+    literalEnd = end;
   }
   return res + escapeAssertionUnquoted(s.slice(start));
 }
