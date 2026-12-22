@@ -634,13 +634,10 @@ export class Model {
    */
   getSubjectHierarchyMap(groupPolicies: string[][]): Map<string, number> {
     const subjectHierarchyMap = new Map<string, number>();
-    if (!groupPolicies) {
-      return subjectHierarchyMap;
-    }
 
     const parentMap = new Map<string, string[]>();
     const subjects = new Set<string>();
-    groupPolicies.forEach((policy) => {
+    (groupPolicies || []).forEach((policy) => {
       const domain = policy.length !== 2 ? policy[2] : defaultDomain;
       const child = this.getNameWithDomain(domain, policy[0]);
       const parent = this.getNameWithDomain(domain, policy[1]);
