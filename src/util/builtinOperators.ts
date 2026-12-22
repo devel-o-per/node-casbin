@@ -163,7 +163,7 @@ function keyMatch3(key1: string, key2: string): boolean {
     if (!key2.includes('/{')) {
       break;
     }
-    const replaced = key2.replace(/\{[^/}]+\}/, '[^/]+');
+    const replaced = key2.replace(/\{[^/{}]+\}/, '[^/]+');
     if (replaced === key2) {
       break;
     }
