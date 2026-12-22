@@ -41,7 +41,7 @@ export const ip = {
       result = buff || new Buffer(offset + 4);
       ip.split(/\./g).map(function (byte) {
         offset = offset ? offset : 0;
-        result[offset++] = parseInt(byte, 10) & 0xff;
+        result[offset++] = Number.parseInt(byte, 10) & 0xff;
       });
     } else if (this.isV6Format(ip)) {
       const sections = ip.split(':', 8);
@@ -82,7 +82,7 @@ export const ip = {
 
       result = buff || new Buffer(offset + 16);
       for (i = 0; i < sections.length; i++) {
-        const word = parseInt(sections[i], 16);
+        const word = Number.parseInt(sections[i], 16);
         result[offset++] = (word >> 8) & 0xff;
         result[offset++] = word & 0xff;
       }
@@ -247,10 +247,10 @@ export const ip = {
     }
     const family = ip.isV6Format(addr) ? 'ipv6' : 'ipv4';
     const maxPrefixLen = family === 'ipv6' ? 128 : 32;
-    if (!/^\d+$/.test(cidrParts[1]) || parseInt(cidrParts[1], 10) > maxPrefixLen) {
+    if (!/^\d+$/.test(cidrParts[1]) || Number.parseInt(cidrParts[1], 10) > maxPrefixLen) {
       throw new Error('invalid CIDR subnet: ' + cidrString);
     }
-    const mask = ip.fromPrefixLen(parseInt(cidrParts[1], 10), family);
+    const mask = ip.fromPrefixLen(Number.parseInt(cidrParts[1], 10), family);
 
     return ip.subnet(addr, mask);
   },
@@ -302,7 +302,7 @@ export const ip = {
     let ipl = 0;
     ip.split('.').forEach(function (octet) {
       ipl <<= 8;
-      ipl += parseInt(octet);
+      ipl += Number.parseInt(octet);
     });
     return ipl >>> 0;
   },
