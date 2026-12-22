@@ -80,7 +80,7 @@ function keyGetFunc(...args: any[]): string {
 function keyMatch2(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
 
-  const regexp = new RegExp(/(.*):[^/]+(.*)/g);
+  const regexp = new RegExp(/([^:]*):[^/]+(.*)/g);
   for (;;) {
     if (!key2.includes('/:')) {
       break;
