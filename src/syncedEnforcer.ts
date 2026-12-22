@@ -47,7 +47,7 @@ export class SyncedEnforcer extends Enforcer {
    * clearPolicy clears all policy.
    */
   public clearPolicy(): void {
-    this.lock
+    void this.lock
       .acquireAsync()
       .then(() => super.clearPolicy())
       .finally(() => this.lock.release());
