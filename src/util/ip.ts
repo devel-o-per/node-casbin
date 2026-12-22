@@ -82,7 +82,7 @@ export const ip = {
 
       result = buff || new Buffer(offset + 16);
       for (i = 0; i < sections.length; i++) {
-        const word = parseInt(sections[i], 16);
+        const word = Number.parseInt(sections[i], 16);
         result[offset++] = (word >> 8) & 0xff;
         result[offset++] = word & 0xff;
       }
