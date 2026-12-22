@@ -302,7 +302,7 @@ export const ip = {
     let ipl = 0;
     ip.split('.').forEach(function (octet) {
       ipl <<= 8;
-      ipl += parseInt(octet);
+      ipl += Number.parseInt(octet);
     });
     return ipl >>> 0;
   },
