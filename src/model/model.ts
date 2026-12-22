@@ -109,8 +109,9 @@ export class Model {
       ast.value = value;
     } else {
       if (sec === 'g') {
-        const params = value.match(/\(([^)]*)\)/);
-        ast.paramsTokens = params ? params[1].split(',') : [];
+        const open = value.indexOf('(');
+        const close = open === -1 ? -1 : value.indexOf(')', open + 1);
+        ast.paramsTokens = close === -1 ? [] : value.substring(open + 1, close).split(',');
       }
       ast.value = util.escapeAssertion(value);
     }
