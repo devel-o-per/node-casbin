@@ -159,12 +159,12 @@ function keyGet2Func(...args: any[]): string {
 function keyMatch3(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
 
-  const regexp = new RegExp(/(.*){[^/]+}(.*)/g);
+  const regexp = /\{[^/}]+\}/g;
   for (;;) {
     if (!key2.includes('/{')) {
       break;
     }
-    const replaced = key2.replace(regexp, '$1[^/]+$2');
+    const replaced = key2.replace(regexp, '[^/]+');
     if (replaced === key2) {
       break;
     }
