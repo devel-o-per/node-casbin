@@ -247,7 +247,7 @@ export const ip = {
     }
     const family = ip.isV6Format(addr) ? 'ipv6' : 'ipv4';
     const maxPrefixLen = family === 'ipv6' ? 128 : 32;
-    if (!/^\d+$/.test(cidrParts[1]) || parseInt(cidrParts[1], 10) > maxPrefixLen) {
+    if (!/^\d+$/.test(cidrParts[1]) || Number.parseInt(cidrParts[1], 10) > maxPrefixLen) {
       throw new Error('invalid CIDR subnet: ' + cidrString);
     }
     const mask = ip.fromPrefixLen(parseInt(cidrParts[1], 10), family);
