@@ -104,7 +104,7 @@ export class InternalEnforcer extends CoreEnforcer {
       if (this.autoNotifyWatcher) {
         // error intentionally ignored
         if (this.watcherEx) {
-          this.watcherEx.updateForAddPolicies(sec, ptype, ...rules);
+          void this.watcherEx.updateForAddPolicies(sec, ptype, ...rules);
         } else if (this.watcher) {
           this.watcher.update();
         }
