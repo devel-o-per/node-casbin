@@ -260,7 +260,7 @@ export class CoreEnforcer {
         this.rmMap.set(ptype, roleManager);
         const count = (ast.value.match(/_/g) || []).length - ast.paramsTokens.length;
         if (count === 3 && this.usesKeyMatchForDomain(ptype)) {
-          roleManager.addDomainMatchingFunc(keyMatchFunc);
+          roleManager.addDomainMatchingFunc(keyMatchFunc).catch(() => undefined);
         }
       }
     }
