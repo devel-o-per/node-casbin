@@ -80,16 +80,16 @@ function keyGetFunc(...args: any[]): string {
 function keyMatch2(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
 
-  const regexp = new RegExp(/([^:]*):[^/]+(\/.*)?/g);
-  for (;;) {
-    if (!key2.includes('/:')) {
-      break;
-    }
-    const replaced = key2.replace(regexp, '$1[^/]+$2');
-    if (replaced === key2) {
-      break;
-    }
-    key2 = replaced;
+  if (key2.includes('/:')) {
+    // Replace, in each path segment, everything from the first ':' (if followed by
+    // at least one character) with '[^/]+'. Done per segment to avoid backtracking.
+    key2 = key2
+      .split('/')
+      .map((segment) => {
+        const i = segment.indexOf(':');
+        return i >= 0 && i < segment.length - 1 ? segment.slice(0, i) + '[^/]+' : segment;
+      })
+      .join('/');
   }
 
   if (key2 === '*') {
