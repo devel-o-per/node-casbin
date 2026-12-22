@@ -233,10 +233,11 @@ export function trimOuterParentheses(s: string): string {
     for (let i = 0; i < s.length - 1; i++) {
       const c = s[i];
       if (c === '"' || c === "'" || c === '`') {
-        i = literalEnd(s, i);
-        if (i === -1) {
+        const end = literalEnd(s, i);
+        if (end === -1) {
           return s;
         }
+        i += end - i;
       } else if (c === '(') {
         depth++;
       } else if (c === ')') {
