@@ -39,7 +39,7 @@ export const ip = {
 
     if (this.isV4Format(ip)) {
       result = buff || new Buffer(offset + 4);
-      ip.split(/\./g).map(function (byte) {
+      ip.split(/\./g).forEach(function (byte) {
         offset = offset ? offset : 0;
         result[offset++] = parseInt(byte, 10) & 0xff;
       });
