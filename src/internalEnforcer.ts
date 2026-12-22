@@ -317,7 +317,7 @@ export class InternalEnforcer extends CoreEnforcer {
         if (this.watcherEx) {
           this.watcherEx.updateForRemoveFilteredPolicy(sec, ptype, fieldIndex, ...fieldValues);
         } else if (this.watcher) {
-          this.watcher.update();
+          void this.watcher.update();
         }
       }
     }
