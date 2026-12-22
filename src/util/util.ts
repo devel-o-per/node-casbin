@@ -73,7 +73,7 @@ function removeComments(s: string): string {
       return s.slice(0, i).trim();
     }
     if (s[i] === '"' || s[i] === "'") {
-      i = stringLiteralEnd(s, i) - 1;
+      i += stringLiteralEnd(s, i) - 1 - i;
     }
   }
   return s;
