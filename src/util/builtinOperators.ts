@@ -192,7 +192,7 @@ function keyMatch4(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
 
   const tokens: string[] = [];
-  key2 = key2.replace(/\{[^/}]+\}/g, (token) => {
+  key2 = key2.replace(/\{(?=([^/}]+))\1\}/g, (token) => {
     tokens.push(token);
     return tokenGroup(tokens.length - 1, '[^/]+');
   });

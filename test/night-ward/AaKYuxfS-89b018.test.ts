@@ -44,3 +44,47 @@ describe('keyMatch4Func current behaviour (builtinOperators.ts:195)', () => {
     expect(keyMatch4Func('/other/123', '/parent/{id}')).toBe(false);
   });
 });
+
+describe('keyMatch4Func edge inputs at builtinOperators.ts:195', () => {
+  test('token in the middle of a word matches only when the surrounding text is present', () => {
+    expect(keyMatch4Func('/foo/pre-x-post', '/foo/pre{id}post')).toBe(true);
+    expect(keyMatch4Func('/foo/prepost', '/foo/pre{id}post')).toBe(false);
+  });
+
+  test('a token does not span a slash separator', () => {
+    expect(keyMatch4Func('/foo/a/b', '/foo/{id}')).toBe(false);
+  });
+
+  test('two identical tokens in a row must capture equal values', () => {
+    expect(keyMatch4Func('/xx', '/{a}{a}')).toBe(true);
+    expect(keyMatch4Func('/xy', '/{a}{a}')).toBe(false);
+  });
+
+  test('two different tokens in a row are independent', () => {
+    expect(keyMatch4Func('/xy', '/{a}{b}')).toBe(true);
+  });
+
+  test('token at the first position of the pattern', () => {
+    expect(keyMatch4Func('foo/x', '{a}/x')).toBe(true);
+    expect(keyMatch4Func('/x', '{a}/x')).toBe(false);
+  });
+
+  test('token at the last position of the pattern needs a non-empty segment', () => {
+    expect(keyMatch4Func('/x/q', '/x/{a}')).toBe(true);
+    expect(keyMatch4Func('/x/', '/x/{a}')).toBe(false);
+  });
+
+  test('missing key against a pattern with a token', () => {
+    expect(keyMatch4Func('', '/x/{a}')).toBe(false);
+  });
+
+  test('empty braces are literal text, not a token', () => {
+    expect(keyMatch4Func('/x/{}', '/x/{}')).toBe(true);
+    expect(keyMatch4Func('/x/q', '/x/{}')).toBe(false);
+  });
+
+  test('unclosed brace is literal text, not a token', () => {
+    expect(keyMatch4Func('/x/{a', '/x/{a')).toBe(true);
+    expect(keyMatch4Func('/x/q', '/x/{a')).toBe(false);
+  });
+});
