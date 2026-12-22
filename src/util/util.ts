@@ -34,7 +34,7 @@ function escapeAssertion(s: string): string {
     const end = stringLiteralEnd(s, i);
     res += escapeAssertionUnquoted(s.slice(start, i)) + s.slice(i, end);
     start = end;
-    i = end - 1;
+    i += end - i - 1;
   }
   return res + escapeAssertionUnquoted(s.slice(start));
 }
