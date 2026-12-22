@@ -198,7 +198,7 @@ export class InternalEnforcer extends CoreEnforcer {
         // In fact I think it should wait for the respond, but they implement add_policy() like this
         // error intentionally ignored
         if (this.watcher) {
-          this.watcher.update();
+          void this.watcher.update();
         }
       }
     }
