@@ -183,6 +183,43 @@ function keyMatch3Func(...args: any[]): boolean {
   return keyMatch3(name1, name2);
 }
 
+// replaceBraceTokens replaces each {name} token in key with a capture group in one left-to-right scan.
+// A token is '{', then one or more characters that are neither '/' nor '}', then '}'.
+function replaceBraceTokens(key: string, tokens: string[]): string {
+  const NONE = Infinity;
+  let out = '';
+  let last = 0;
+  let nextClose = -1;
+  let nextSlash = -1;
+  for (let i = 0; i < key.length; i++) {
+    if (key[i] !== '{') {
+      continue;
+    }
+    if (nextClose < i + 1) {
+      const c = key.indexOf('}', i + 1);
+      nextClose = c === -1 ? NONE : c;
+    }
+    if (nextClose === NONE) {
+      break;
+    }
+    if (nextClose === i + 1) {
+      continue;
+    }
+    if (nextSlash < i + 1) {
+      const s = key.indexOf('/', i + 1);
+      nextSlash = s === -1 ? NONE : s;
+    }
+    if (nextSlash < nextClose) {
+      continue;
+    }
+    tokens.push(key.slice(i, nextClose + 1));
+    out += key.slice(last, i) + tokenGroup(tokens.length - 1, '[^/]+');
+    last = nextClose + 1;
+    i = nextClose;
+  }
+  return out + key.slice(last);
+}
+
 // keyMatch4 determines whether key1 matches the pattern of key2 (similar to RESTful path), key2 can contain a *.
 // Besides what keyMatch3 does, keyMatch4 can also match repeated patterns:
 // "/parent/123/child/123" matches "/parent/{id}/child/{id}"
@@ -192,10 +229,7 @@ function keyMatch4(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
 
   const tokens: string[] = [];
-  key2 = key2.replace(/\{[^/}]+\}/g, (token) => {
-    tokens.push(token);
-    return tokenGroup(tokens.length - 1, '[^/]+');
-  });
+  key2 = replaceBraceTokens(key2, tokens);
 
   const values = new RegExp('^' + key2 + '$').exec(key1);
   if (!values) {
