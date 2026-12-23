@@ -305,8 +305,10 @@ function replaceBraceTokens(key: string, tokens: string[]): string {
   let last = 0;
   let nextClose = -1;
   let nextSlash = -1;
-  for (let i = 0; i < key.length; i++) {
+  let i = 0;
+  while (i < key.length) {
     if (key[i] !== '{') {
+      i++;
       continue;
     }
     if (nextClose < i + 1) {
@@ -317,6 +319,7 @@ function replaceBraceTokens(key: string, tokens: string[]): string {
       break;
     }
     if (nextClose === i + 1) {
+      i++;
       continue;
     }
     if (nextSlash < i + 1) {
@@ -324,12 +327,13 @@ function replaceBraceTokens(key: string, tokens: string[]): string {
       nextSlash = s === -1 ? NONE : s;
     }
     if (nextSlash < nextClose) {
+      i++;
       continue;
     }
     tokens.push(key.slice(i, nextClose + 1));
     out += key.slice(last, i) + tokenGroup(tokens.length - 1, '[^/]+');
     last = nextClose + 1;
-    i = nextClose;
+    i = nextClose + 1;
   }
   return out + key.slice(last);
 }
