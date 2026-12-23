@@ -68,12 +68,15 @@ function escapeAssertionUnquoted(s: string): string {
 // removeComments removes the comments starting with # in the text.
 // A # inside a quoted string literal is part of the literal.
 function removeComments(s: string): string {
-  for (let i = 0; i < s.length; i++) {
+  let i = 0;
+  while (i < s.length) {
     if (s[i] === '#') {
       return s.slice(0, i).trim();
     }
     if (s[i] === '"' || s[i] === "'") {
-      i = stringLiteralEnd(s, i) - 1;
+      i = stringLiteralEnd(s, i);
+    } else {
+      i++;
     }
   }
   return s;
