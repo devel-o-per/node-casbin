@@ -74,28 +74,143 @@ function keyGetFunc(...args: any[]): string {
   return keyGet(name1, name2);
 }
 
+// replaceParamSegments performs one pass of
+// s.replace(/([^:]*):[^/]+(\/.*)?/g, '$1[^/]+$2') with a single forward scan,
+// so the time grows linearly with the length of s.
+function replaceParamSegments(s: string): string {
+  const len = s.length;
+  let out = '';
+  let pos = 0;
+  for (;;) {
+    let k = s.indexOf(':', pos);
+    while (k !== -1 && (k + 1 >= len || s[k + 1] === '/')) {
+      k = s.indexOf(':', k + 1);
+    }
+    if (k === -1) {
+      break;
+    }
+    let j = s.indexOf('/', k + 1);
+    if (j === -1) {
+      j = len;
+    }
+    let e = j;
+    let rest = '';
+    if (j < len) {
+      e = len;
+      for (let i = j + 1; i < len; i++) {
+        const c = s[i];
+        if (c === '\n' || c === '\r' || c === '\u2028' || c === '\u2029') {
+          e = i;
+          break;
+        }
+      }
+      rest = s.slice(j, e);
+    }
+    out += s.slice(pos, k) + '[^/]+' + rest;
+    pos = e;
+  }
+  return out + s.slice(pos);
+}
+
+// replaceParamsRepeatedly applies replaceParamSegments until nothing changes or
+// no '/:' is left. Used for texts with line breaks.
+function replaceParamsRepeatedly(s: string): string {
+  for (;;) {
+    if (!s.includes('/:')) {
+      break;
+    }
+    const replaced = replaceParamSegments(s);
+    if (replaced === s) {
+      break;
+    }
+    s = replaced;
+  }
+  return s;
+}
+
+// replaceParamsOneLine gives the same result as replaceParamsRepeatedly for a text
+// without line breaks. There every pass replaces exactly one ':name' segment (the
+// first one not yet replaced), so all passes together are done in one forward scan
+// instead of rescanning the whole text for each segment.
+function replaceParamsOneLine(s: string): string {
+  const len = s.length;
+  // number of '/:' in the text; the passes go on while there is one
+  let pending = 0;
+  for (let i = s.indexOf('/:'); i !== -1; i = s.indexOf('/:', i + 1)) {
+    pending++;
+  }
+  let out = '';
+  let pos = 0;
+  while (pending > 0) {
+    let k = s.indexOf(':', pos);
+    while (k !== -1 && (k + 1 >= len || s[k + 1] === '/')) {
+      k = s.indexOf(':', k + 1);
+    }
+    if (k === -1) {
+      break;
+    }
+    if (k > 0 && s[k - 1] === '/') {
+      pending--;
+    }
+    let j = s.indexOf('/', k + 1);
+    if (j === -1) {
+      j = len;
+    }
+    out += s.slice(pos, k) + '[^/]+';
+    pos = j;
+  }
+  return out + s.slice(pos);
+}
+
 // keyMatch2 determines whether key1 matches the pattern of key2 (similar to RESTful path),
 // key2 can contain a *.
 // For example, '/foo/bar' matches '/foo/*', '/resource1' matches '/:resource'
 function keyMatch2(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
 
-  const regexp = new RegExp(/([^:]*):[^/]+(\/.*)?/g);
-  for (;;) {
-    if (!key2.includes('/:')) {
-      break;
-    }
-    const replaced = key2.replace(regexp, '$1[^/]+$2');
-    if (replaced === key2) {
-      break;
-    }
-    key2 = replaced;
+  key2 = /[\n\r\u2028\u2029]/.test(key2) ? replaceParamsRepeatedly(key2) : replaceParamsOneLine(key2);
+
+  const simple = matchSimpleParams(key1, key2);
+  if (simple !== undefined) {
+    return simple;
   }
 
   if (key2 === '*') {
     key2 = '(.*)';
   }
   return regexMatch(key1, '^' + key2 + '$');
+}
+
+// matchSimpleParams answers the same as new RegExp('^' + pattern + '$').test(key1) for a
+// pattern made only of plain text and '[^/]+' pieces, each piece followed by '/' or the
+// end, with one forward scan. Compiling a regular expression with thousands of pieces
+// takes more than linear time. It returns undefined for any other pattern.
+function matchSimpleParams(key1: string, pattern: string): boolean | undefined {
+  if (/[\\^$.|?*+()[\]{}\n\r\u2028\u2029]/.test(pattern.split('[^/]+').join(''))) {
+    return undefined;
+  }
+  const parts = pattern.split('[^/]+');
+  const last = parts.length - 1;
+  for (let i = 1; i <= last; i++) {
+    if (parts[i] === '' ? i !== last : parts[i][0] !== '/') {
+      return undefined;
+    }
+  }
+  if (!key1.startsWith(parts[0])) {
+    return false;
+  }
+  let pos = parts[0].length;
+  for (let i = 1; i <= last; i++) {
+    let end = key1.indexOf('/', pos);
+    if (end === -1) {
+      end = key1.length;
+    }
+    if (end === pos || !key1.startsWith(parts[i], end)) {
+      return false;
+    }
+    pos = end + parts[i].length;
+  }
+  return pos === key1.length;
 }
 
 // keyMatch2Func is the wrapper for keyMatch2.
