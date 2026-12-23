@@ -315,7 +315,7 @@ export class InternalEnforcer extends CoreEnforcer {
       if (this.autoNotifyWatcher) {
         // error intentionally ignored
         if (this.watcherEx) {
-          this.watcherEx.updateForRemoveFilteredPolicy(sec, ptype, fieldIndex, ...fieldValues);
+          await this.watcherEx.updateForRemoveFilteredPolicy(sec, ptype, fieldIndex, ...fieldValues);
         } else if (this.watcher) {
           this.watcher.update();
         }
