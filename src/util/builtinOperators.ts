@@ -154,22 +154,46 @@ function keyGet2Func(...args: any[]): string {
   return keyGet2(name1, name2, name3);
 }
 
+// replaceBracePlaceholders rewrites each {var} in key2 to [^/]+, scanning the text once from right to left.
+// It stops once no '/{' remains, as the earlier regex loop did.
+function replaceBracePlaceholders(key2: string): string {
+  let slashBraces = 0;
+  for (let p = key2.indexOf('/{'); p !== -1; p = key2.indexOf('/{', p + 1)) {
+    slashBraces++;
+  }
+
+  const tail: string[] = [];
+  let end = key2.length;
+  while (slashBraces > 0) {
+    // Pick the last '}' that has a '{' with non-empty content before it in the same '/'-separated segment.
+    let j = key2.lastIndexOf('}', end - 1);
+    let i = -1;
+    while (j >= 2) {
+      i = key2.lastIndexOf('{', j - 2);
+      if (i >= 0 && i > key2.lastIndexOf('/', j - 1)) {
+        break;
+      }
+      i = -1;
+      j = key2.lastIndexOf('}', j - 1);
+    }
+    if (i < 0) {
+      break;
+    }
+    tail.push(key2.slice(j + 1, end), '[^/]+');
+    if (i > 0 && key2[i - 1] === '/') {
+      slashBraces--;
+    }
+    end = i;
+  }
+
+  return key2.slice(0, end) + tail.reverse().join('');
+}
+
 // keyMatch3 determines whether key1 matches the pattern of key2 (similar to RESTful path), key2 can contain a *.
 // For example, '/foo/bar' matches '/foo/*', '/resource1' matches '/{resource}'
 function keyMatch3(key1: string, key2: string): boolean {
   key2 = key2.replace(/\/\*/g, '/.*');
-
-  const regexp = new RegExp(/(.*){[^/]+}(.*)/g);
-  for (;;) {
-    if (!key2.includes('/{')) {
-      break;
-    }
-    const replaced = key2.replace(regexp, '$1[^/]+$2');
-    if (replaced === key2) {
-      break;
-    }
-    key2 = replaced;
-  }
+  key2 = replaceBracePlaceholders(key2);
 
   return regexMatch(key1, '^' + key2 + '$');
 }
