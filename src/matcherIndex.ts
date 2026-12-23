@@ -230,13 +230,16 @@ function literalEnd(s: string, i: number): number {
 export function trimOuterParentheses(s: string): string {
   while (s.length >= 2 && s[0] === '(' && s[s.length - 1] === ')') {
     let depth = 0;
-    for (let i = 0; i < s.length - 1; i++) {
+    let i = 0;
+    while (i < s.length - 1) {
       const c = s[i];
       if (c === '"' || c === "'" || c === '`') {
-        i = literalEnd(s, i);
-        if (i === -1) {
+        const end = literalEnd(s, i);
+        if (end === -1) {
           return s;
         }
+        i = end + 1;
+        continue;
       } else if (c === '(') {
         depth++;
       } else if (c === ')') {
@@ -245,6 +248,7 @@ export function trimOuterParentheses(s: string): string {
       if (depth === 0) {
         return s;
       }
+      i++;
     }
     s = s.slice(1, -1).trim();
   }
