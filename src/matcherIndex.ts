@@ -151,7 +151,8 @@ export function splitTopLevelConjuncts(expString: string): string[] | undefined 
   const conjuncts: string[] = [];
   let depth = 0;
   let start = 0;
-  for (let i = 0; i < expString.length; i++) {
+  let i = 0;
+  while (i < expString.length) {
     const c = expString[i];
     switch (c) {
       case '"':
@@ -198,6 +199,7 @@ export function splitTopLevelConjuncts(expString: string): string[] | undefined 
         }
         break;
     }
+    i++;
   }
   if (depth !== 0) {
     return undefined;
