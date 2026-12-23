@@ -43,4 +43,35 @@ describe('keyMatch4Func current behaviour (builtinOperators.ts:195)', () => {
   test('returns false when the literal prefix does not match', () => {
     expect(keyMatch4Func('/other/123', '/parent/{id}')).toBe(false);
   });
+
+  test('separator in the middle of a word: a token name containing / is not a token', () => {
+    expect(keyMatch4Func('/parent/{i/d}', '/parent/{i/d}')).toBe(true);
+    expect(keyMatch4Func('/parent/1', '/parent/{i/d}')).toBe(false);
+  });
+
+  test('separator twice in a row: empty segment is not matched by a token', () => {
+    expect(keyMatch4Func('/parent//child', '/parent/{id}/child')).toBe(false);
+    expect(keyMatch4Func('/parent//child', '/parent//child')).toBe(true);
+  });
+
+  test('separator first: leading slash before a token', () => {
+    expect(keyMatch4Func('/1', '/{id}')).toBe(true);
+    expect(keyMatch4Func('1', '/{id}')).toBe(false);
+  });
+
+  test('separator last: trailing slash after a token', () => {
+    expect(keyMatch4Func('/parent/123/', '/parent/{id}/')).toBe(true);
+    expect(keyMatch4Func('/parent/123', '/parent/{id}/')).toBe(false);
+  });
+
+  test('separator missing: token value is empty or segment absent', () => {
+    expect(keyMatch4Func('', '/{id}')).toBe(false);
+    expect(keyMatch4Func('/parent/', '/parent/{id}')).toBe(false);
+    expect(keyMatch4Func('', '')).toBe(true);
+  });
+
+  test('unclosed brace: no token is created and the brace is literal', () => {
+    expect(keyMatch4Func('/parent/{id', '/parent/{id')).toBe(true);
+    expect(keyMatch4Func('/parent/1', '/parent/{id')).toBe(false);
+  });
 });
